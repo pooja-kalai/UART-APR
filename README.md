@@ -11,6 +11,7 @@ Functional Simulation: Incisive Simulator (ncvlog, ncelab, ncsim) Synthesis: Gen
 Step 1: Synthesis requires the following files as follows: ◦ Liberty Files (.lib) ◦ VerilogFiles (.v )
 
 ### Add Verilog  (.v ) file
+```
 `timescale 1ns / 1ps
 
 module uart (
@@ -145,6 +146,7 @@ begin
 end
 
 endmodule
+```
 
 ### Add Testbench file
 ```
@@ -241,6 +243,33 @@ SDC (Synopsis Design Constraint) File (.sdc)
 In your terminal type “gedit input_constraints.sdc” to create an SDC File if you do not have one.
 
 The SDC File must contain the following commands; 
+```
+read_libs /cadence/install/FOUNDRY-01/digital/90nm/dig/lib/slow.lib
+read_hdl uart.v
+
+elaborate 
+
+read_sdc uart_constraints.sdc
+
+syn_generic
+report_area
+
+syn_map
+report_area
+
+syn_opt
+report_area 
+
+report_area > uart_area.txt
+report_power > uart_power.txt
+report_timing > uart_timing.txt
+
+write_hdl > uart_netlist.v
+write_sdc > uart_out_cons.sdc
+
+
+gui_show
+```
 
 ### Add SDC file
 
@@ -261,18 +290,34 @@ v, vi → Sets the maximum limit for I/O port delay to 1ps.
 •	The tool used for Synthesis is “Genus”. Hence, type “genus -gui” to open the tool.
 
 •	Genus Script file with .tcl file Extension commands are executed one by one to synthesize the netlist. Step 2 : Creating an SDC File Step 3 : Performing Synthesis
+```
+create_clock -name clk -period 2 -waveform {0 1} [get_ports "clk"] 
+set_clock_transition -rise 0.1 [get_clocks "clk"] 
+set_clock_transition -fall 0.1 [get_clocks "clk"] 
+set_clock_uncertainty 0.01 [get_ports "clk"] 
+set_input_delay -max 0.8 [get_ports "rst"] -clock [get_clocks "clk"] 
+set_output_delay -max 0.8 [get_ports "count"] -clock [get_clocks "clk"]
+```
 
 ### Fig 1: RTL Simulation:
+<img width="1600" height="510" alt="image" src="https://github.com/user-attachments/assets/5cecf1c8-24f4-4a22-9ed1-6ce7927c5dcf" />
 
 ### Fig 2: Synthesis RTL Schematic:
+<img width="1600" height="899" alt="image" src="https://github.com/user-attachments/assets/fba1799d-95f1-4059-8dd5-6131b7ee70bc" />
 
 ### Fig 3: Area Report:
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/38a227d4-b66b-40ab-a9a3-189dc88366dd" />
 
 ### Fig 4: Power Report:
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/f4c296f5-270b-45da-9105-6ae5e6fddd04" />
 
 ### Fig 5: Timing Report:
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/589bffec-23b9-418d-ba89-3c3f702ac7d0" />
 
 ### Fig 6: UART APR:
+<img width="1920" height="1200" alt="Screenshot 2026-12-10 085353" src="https://github.com/user-attachments/assets/30ce5cf3-02f1-47da-b589-5d9ad9fcd9f7" />
+<img width="1920" height="1200" alt="Screenshot 2026-12-10 085508" src="https://github.com/user-attachments/assets/4843f95a-54e2-403a-9376-c980b84505c5" />
+<img width="1920" height="1200" alt="Screenshot 2026-12-10 085535" src="https://github.com/user-attachments/assets/dfb914cd-ba31-4be4-9447-fa79b691d38d" />
 
 ## RESULT:
 
